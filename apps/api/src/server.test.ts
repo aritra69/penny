@@ -60,7 +60,7 @@ const sample = {
   amount: -24900,
   currency: "INR",
   merchant: "Blue Tokai",
-  category: "Coffee",
+  category: "food",
   occurredAt: "2026-11-18T09:30:00+05:30",
 };
 
@@ -113,12 +113,12 @@ describe("transactions CRUD", () => {
   test("patches only the given fields and allows clearing to null", async () => {
     const res = await call(`/transactions/${id}`, {
       method: "PATCH",
-      body: JSON.stringify({ category: "Food", merchant: null }),
+      body: JSON.stringify({ category: "travel", merchant: null }),
     });
     expect(res.status).toBe(200);
     const tx = await read(res);
     expect(tx).toMatchObject({
-      category: "Food",
+      category: "travel",
       merchant: null,
       amount: -24900,
     });
@@ -220,6 +220,18 @@ describe("validation", () => {
     );
   });
 
+  test("only accepts Penny's categories", async () => {
+    const res = await call("/transactions", {
+      method: "POST",
+      body: JSON.stringify({ ...sample, category: "Coffee" }),
+    });
+    expect(res.status).toBe(422);
+    const { details } = await read(res);
+    expect(details).toEqual([
+      "category must be one of food, groceries, travel, shopping, fuel, bills, transfers, other, or null",
+    ]);
+  });
+
   test("rejects invalid JSON", async () => {
     const res = await call("/transactions", { method: "POST", body: "{nope" });
     expect(res.status).toBe(400);
@@ -299,6 +311,18 @@ describe("waitlist", () => {
       "unknown field: name",
       "email must be a valid email address",
       "plan must be one of: subscription, own-key, undecided",
+    ]);
+  });
+
+  test("only accepts Penny's categories", async () => {
+    const res = await call("/transactions", {
+      method: "POST",
+      body: JSON.stringify({ ...sample, category: "Coffee" }),
+    });
+    expect(res.status).toBe(422);
+    const { details } = await read(res);
+    expect(details).toEqual([
+      "category must be one of food, groceries, travel, shopping, fuel, bills, transfers, other, or null",
     ]);
   });
 

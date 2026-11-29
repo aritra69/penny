@@ -1,7 +1,7 @@
 /** ISO 4217 currency code, e.g. INR. */
 export const CURRENCY_PATTERN = /^[A-Z]{3}$/;
 
-/** Longest allowed merchant, category or note. */
+/** Longest allowed merchant or note. */
 export const MAX_TEXT_LENGTH = 500;
 
 /** Fields a transaction body may contain; anything else is rejected. */
