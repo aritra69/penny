@@ -36,10 +36,10 @@ Android builds need JDK 17 (`JAVA_HOME`) and the Android SDK (`ANDROID_HOME`).
 2. `Captures.receive` drops one-time codes (`OneTimeCode.kt`, kept identical to `lib/capture/one-time-code.ts` and the API's copy by a Vitest test), then adds the message to `CaptureQueue`, encrypted with an Android Keystore key.
 3. It starts `CaptureSyncService`, a headless JS task (`PennyCaptureSync`, registered in `index.js`) that runs `lib/capture/sync.ts` even with the app closed. That posts each message to the API's `POST /captures` and removes it once the API has it. Anything that can't be sent yet (offline, signed out, server trouble) waits for the next message or the next time the app opens.
 
-To try it on a debug build, sign in, allow notification access in onboarding and post a notification from adb (debug builds also read `com.android.shell`, the package adb posts as). It should show up in `GET /transactions`, or in Review:
+To try it on a debug build, sign in, allow notification access in onboarding and post a notification from adb (debug builds also read `com.android.shell`, the package adb posts as). It should show up in `GET /transactions`, or in Review. Quote the whole command: `adb shell` joins its arguments and the phone's shell splits them again, so quotes around each argument are lost and the title and text arrive in pieces. Change the amount or reference each time, or the API treats it as a duplicate of the last one:
 
 ```bash
-adb shell cmd notification post -S bigtext -t "Paid Rs.249" penny-test "Rs.249.00 paid to Blue Tokai Coffee from A/c XX1234 via UPI. Ref 432198765012"
+adb shell "cmd notification post -S bigtext -t 'Paid Rs.249.00' penny-test 'Rs.249.00 paid to Blue Tokai Coffee from HDFC Bank A/c XX1234 via UPI on 29-11-26. UPI Ref 432198765012'"
 ```
 
 ## Environment
