@@ -2,6 +2,7 @@ import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import type { OnboardingStep } from "@/lib/onboarding/state";
+import type { TransactionListItem } from "@/lib/transactions/format";
 
 /** Every screen in the app. Onboarding screens are named after their step (`key`, `apps`, …). */
 export type RootStackParamList = {
@@ -16,6 +17,8 @@ export type RootStackParamList = {
   "sign-up-password": { name: string; email: string };
   home: undefined;
   "design-system": undefined;
+  // Picking a transaction's category; opened from a row on Home.
+  "transaction-category": { transaction: TransactionListItem };
   // After setup: Settings › Your plan, and the day-28 "free month ending" screen.
   "your-plan": undefined;
   "trial-ending": undefined;

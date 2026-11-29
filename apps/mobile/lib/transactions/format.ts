@@ -29,6 +29,9 @@ export const CATEGORY_NAMES: Record<string, string> = {
   other: "Other",
 };
 
+/** The categories a user can pick, in the order they're listed. */
+export const CATEGORY_IDS = Object.keys(CATEGORY_NAMES);
+
 /** The category's name, "Not sorted" when there is none, and the id itself if it's new to the app. */
 export function categoryName(id: string | null): string {
   if (!id) return "Not sorted";

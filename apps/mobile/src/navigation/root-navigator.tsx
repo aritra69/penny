@@ -12,6 +12,7 @@ import SignUpNameScreen from "@/src/screens/auth/sign-up-name";
 import SignUpPasswordScreen from "@/src/screens/auth/sign-up-password";
 import DesignSystemScreen from "@/src/screens/design-system";
 import HomeScreen from "@/src/screens/home";
+import TransactionCategoryScreen from "@/src/screens/transaction-category";
 import AccountsScreen from "@/src/screens/onboarding/accounts";
 import AppsScreen from "@/src/screens/onboarding/apps";
 import BudgetsScreen from "@/src/screens/onboarding/budgets";
@@ -83,6 +84,7 @@ export function RootNavigator({ signedIn }: { signedIn: boolean }) {
       ) : (
         <Stack.Group key="app">
           <Stack.Screen name="home" component={HomeScreen} />
+          <Stack.Screen name="transaction-category" component={TransactionCategoryScreen} />
           <Stack.Screen name="your-plan" component={YourPlanScreen} />
           <Stack.Screen name="trial-ending" component={TrialEndingScreen} />
           {/* Switching to the own key from Settings reuses setup's ₹999 and key screens. */}

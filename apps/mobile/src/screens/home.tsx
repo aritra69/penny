@@ -51,6 +51,7 @@ export default function HomeScreen() {
                 title={transactionTitle(tx)}
                 subtitle={transactionSubtitle(tx)}
                 border={i === 0 ? "both" : "bottom"}
+                onPress={() => navigation.navigate("transaction-category", { transaction: tx })}
                 trailing={
                   <Amount
                     minor={tx.amount}
