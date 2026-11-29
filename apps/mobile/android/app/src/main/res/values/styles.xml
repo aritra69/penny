@@ -1,9 +1,11 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Base application theme. Penny is light-only, on paper white. -->
     <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
         <item name="android:windowBackground">@android:color/white</item>
+        <!-- Stops Android (and Samsung's dark mode for apps) from inverting Penny's colours. -->
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
     </style>
 
 </resources>
