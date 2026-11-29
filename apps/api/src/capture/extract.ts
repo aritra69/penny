@@ -6,6 +6,7 @@ import {
   CAPTURE_MODEL,
   CAPTURE_PROMPT_CACHE_KEY,
   CAPTURE_SYSTEM_PROMPT,
+  TRANSACTION_CATEGORIES,
 } from "../constants/index.ts";
 
 /** What the model reads out of one message. Amounts stay text here; `money.ts` converts them. */
@@ -14,6 +15,7 @@ export const extractionSchema = z.object({
   amount: z.string().nullable(),
   currency: z.string(),
   counterparty: z.string().nullable(),
+  category: z.enum(TRANSACTION_CATEGORIES).nullable(),
   accountLast4: z.string().nullable(),
   reference: z.string().nullable(),
   date: z.string().nullable(),

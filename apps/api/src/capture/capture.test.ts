@@ -24,6 +24,7 @@ const READS: Record<string, Extraction> = {
     amount: "249.00",
     currency: "INR",
     counterparty: "Blue Tokai",
+    category: "food",
     accountLast4: "XX1234",
     reference: "432198765012",
     date: "2026-11-18",
@@ -36,6 +37,7 @@ const READS: Record<string, Extraction> = {
     amount: "249",
     currency: "INR",
     counterparty: "Blue Tokai Coffee",
+    category: "food",
     accountLast4: null,
     reference: null,
     date: null,
@@ -48,6 +50,7 @@ const READS: Record<string, Extraction> = {
     amount: null,
     currency: "INR",
     counterparty: null,
+    category: null,
     accountLast4: null,
     reference: null,
     date: null,
@@ -60,6 +63,7 @@ const READS: Record<string, Extraction> = {
     amount: "1,200",
     currency: "INR",
     counterparty: null,
+    category: "other",
     accountLast4: "4455",
     reference: null,
     date: null,
@@ -117,6 +121,7 @@ describe("capture", () => {
         amount: -24900,
         currency: "INR",
         merchant: "Blue Tokai",
+        category: "food",
         accountHint: "1234",
         status: "confirmed",
         source: "sms",
@@ -127,6 +132,7 @@ describe("capture", () => {
     const [row] = await db.select().from(transactionsTable);
     expect(row!.amount).not.toContain("24900");
     expect(row!.merchant).not.toContain("Blue");
+    expect(row!.category).not.toContain("food");
     expect(row!.referenceHash).not.toContain("432198765012");
     const [stored] = await db.select().from(captures);
     expect(stored!.message).not.toContain("debited");

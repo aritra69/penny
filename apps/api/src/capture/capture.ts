@@ -149,6 +149,7 @@ export function createCaptureService(
       const transaction = await transactions.createCaptured(userId, {
         ...payment,
         merchant: clip(read.counterparty),
+        category: read.category,
         status: sure ? "confirmed" : "needs_review",
         source: input.source,
       });

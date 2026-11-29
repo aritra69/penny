@@ -28,6 +28,34 @@ export const CAPTURE_KINDS = ["spent", "received", "offer", "balance", "request"
 /** What Penny did with a message. */
 export const CAPTURE_OUTCOMES = ["saved", "review", "duplicate", "ignored"] as const;
 
+/**
+ * The categories Penny sorts payments into, by id. The ids are what's stored (encrypted) in
+ * `transactions.category`; the first five match the onboarding budgets' category ids.
+ */
+export const TRANSACTION_CATEGORIES = [
+  "food",
+  "groceries",
+  "travel",
+  "shopping",
+  "fuel",
+  "bills",
+  "transfers",
+  "other",
+] as const;
+
+export type TransactionCategory = (typeof TRANSACTION_CATEGORIES)[number];
+
+export const CATEGORY_NAMES: Record<TransactionCategory, string> = {
+  food: "Food & dining",
+  groceries: "Groceries",
+  travel: "Travel",
+  shopping: "Shopping",
+  fuel: "Fuel",
+  bills: "Bills",
+  transfers: "Transfers",
+  other: "Other",
+};
+
 export const TRANSACTION_STATUSES = ["confirmed", "needs_review"] as const;
 export const TRANSACTION_SOURCES = ["manual", ...CAPTURE_SOURCES] as const;
 
@@ -50,6 +78,15 @@ export const CAPTURE_SYSTEM_PROMPT = [
   "date: the transaction date if the message states one, as YYYY-MM-DD; null if not stated.",
   "time: the transaction time if the message states one, as 24-hour HH:MM in the message's own",
   "time zone; null if no time is written. Never invent a time such as 00:00.",
+  "category: for 'spent' or 'received', one of these ids, judged from the counterparty and the",
+  "message; null for every other kind. 'food': restaurants, cafes, food delivery (Swiggy, Zomato);",
+  "'groceries': supermarkets, kirana stores, quick commerce (Blinkit, Zepto, BigBasket);",
+  "'travel': cabs, autos, metro, trains, buses, flights, hotels (Uber, Ola, IRCTC);",
+  "'shopping': online and in-store retail, clothes, electronics (Amazon, Flipkart, Myntra);",
+  "'fuel': petrol pumps and EV charging; 'bills': electricity, water, gas, phone and internet",
+  "recharges, rent, insurance, EMIs, subscriptions and autopays; 'transfers': money to or from a",
+  "person (named, or a personal UPI ID), between the user's own accounts, ATM withdrawals, credit",
+  "card bill payments, salary and refunds; 'other': anything else, or when you can't tell.",
   "confidence: 0 to 1, how sure you are of kind, amount and direction together.",
   "reason: one short sentence a person would understand, without repeating the whole message.",
 ].join(" ");
