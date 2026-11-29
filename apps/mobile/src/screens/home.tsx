@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Button, Text } from "@repo/design-system";
+import { Amount, Button, ListRow, SectionHeader, Text } from "@repo/design-system";
 import { authClient } from "@/lib/auth/client";
 import { useOnboarding } from "@/lib/onboarding/store";
+import { transactionSubtitle, transactionTitle } from "@/lib/transactions/format";
+import { useRecentTransactions } from "@/lib/transactions/use-recent-transactions";
 import { useAppNavigation } from "@/src/navigation/types";
 
 export default function HomeScreen() {
@@ -13,6 +15,7 @@ export default function HomeScreen() {
   const { data: session } = authClient.useSession();
   const { state, reset } = useOnboarding();
   const [signingOut, setSigningOut] = useState(false);
+  const recent = useRecentTransactions();
 
   async function signOut() {
     setSigningOut(true);
@@ -22,13 +25,45 @@ export default function HomeScreen() {
 
   return (
     <View
-      className="flex-1 justify-between bg-background px-6"
+      className="flex-1 gap-6 bg-background px-6"
       style={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }}
     >
       <View className="gap-2">
         <Text variant="h3">Hi, {session?.user.name.split(" ")[0] ?? "there"}</Text>
         <Text variant="muted">Signed in as {session?.user.email}</Text>
       </View>
+      <ScrollView className="flex-1" contentContainerClassName="gap-2">
+        <SectionHeader title="Recent" />
+        {recent.state === "loading" ? <Text variant="caption">Loading payments</Text> : null}
+        {recent.state === "error" ? (
+          <Text variant="caption">Couldn't load payments. Penny will try again.</Text>
+        ) : null}
+        {recent.state === "ready" && recent.transactions.length === 0 ? (
+          <Text variant="caption">
+            Nothing yet. Payments Penny reads from your messages show up here.
+          </Text>
+        ) : null}
+        {recent.state === "ready" && recent.transactions.length > 0 ? (
+          <View>
+            {recent.transactions.map((tx, i) => (
+              <ListRow
+                key={tx.id}
+                title={transactionTitle(tx)}
+                subtitle={transactionSubtitle(tx)}
+                border={i === 0 ? "both" : "bottom"}
+                trailing={
+                  <Amount
+                    minor={tx.amount}
+                    currency={tx.currency}
+                    sign={tx.amount > 0 ? "always" : "auto"}
+                    className="font-sans-bold"
+                  />
+                }
+              />
+            ))}
+          </View>
+        ) : null}
+      </ScrollView>
       <View className="gap-3">
         {/* Until Home has its Settings, Your plan is reached from here. */}
         <Button variant="outline" size="lg" onPress={() => navigation.navigate("your-plan")}>
