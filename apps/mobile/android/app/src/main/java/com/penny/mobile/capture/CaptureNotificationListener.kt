@@ -1,6 +1,7 @@
 package com.penny.mobile.capture
 
 import android.app.Notification
+import android.content.ComponentName
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
@@ -49,6 +50,19 @@ class CaptureNotificationListener : NotificationListenerService() {
         receivedAt = Capture.isoTime(sbn.postTime),
       ),
     )
+  }
+
+  /**
+   * Android unbinds a listener when it puts the app to sleep (Samsung's sleeping apps, low
+   * memory). Ask to be bound again, or Penny would stop seeing alerts until the phone restarts.
+   */
+  override fun onListenerDisconnected() {
+    requestRebind(ComponentName(this, CaptureNotificationListener::class.java))
+  }
+
+  /** Back in touch: send anything left in the queue. */
+  override fun onListenerConnected() {
+    if (CaptureQueue(this).size() > 0) CaptureSyncWorker.enqueue(this)
   }
 
   private companion object {

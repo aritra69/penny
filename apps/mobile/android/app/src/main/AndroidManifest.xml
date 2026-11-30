@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.READ_SMS" />
     <!-- The "Battery: Unrestricted" prompt in onboarding, so Android doesn't put Penny to sleep. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <!-- Keeps the phone awake while queued messages are sent (HeadlessJsTaskService). -->
+    <!-- Keeps the phone awake while queued messages are sent (CaptureSyncWorker's job). -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!--
@@ -64,8 +64,5 @@
           <action android:name="android.provider.Telephony.SMS_RECEIVED" />
         </intent-filter>
       </receiver>
-
-      <!-- Sends queued messages to the API from JavaScript, even when the app is closed. -->
-      <service android:name=".capture.CaptureSyncService" android:exported="false" />
     </application>
 </manifest>

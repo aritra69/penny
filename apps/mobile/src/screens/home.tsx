@@ -2,8 +2,9 @@ import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Amount, Button, ListRow, SectionHeader, Text } from "@repo/design-system";
+import { Amount, Button, ListRow, NoticeBar, SectionHeader, Text } from "@repo/design-system";
 import { authClient } from "@/lib/auth/client";
+import { useBatteryAsleep } from "@/lib/device/use-battery-asleep";
 import { useOnboarding } from "@/lib/onboarding/store";
 import { transactionSubtitle, transactionTitle } from "@/lib/transactions/format";
 import { useRecentTransactions } from "@/lib/transactions/use-recent-transactions";
@@ -16,6 +17,7 @@ export default function HomeScreen() {
   const { state, reset } = useOnboarding();
   const [signingOut, setSigningOut] = useState(false);
   const recent = useRecentTransactions();
+  const battery = useBatteryAsleep();
 
   async function signOut() {
     setSigningOut(true);
@@ -32,6 +34,16 @@ export default function HomeScreen() {
         <Text variant="h3">Hi, {session?.user.name.split(" ")[0] ?? "there"}</Text>
         <Text variant="muted">Signed in as {session?.user.email}</Text>
       </View>
+      {battery.asleep ? (
+        // Full width under the header, outside the screen's side padding.
+        <View className="-mx-6">
+          <NoticeBar
+            icon="bell"
+            message="Battery saving can stop Penny reading payments. Allow it to run."
+            onPress={battery.fix}
+          />
+        </View>
+      ) : null}
       <ScrollView className="flex-1" contentContainerClassName="gap-2">
         <SectionHeader title="Recent" />
         {recent.state === "loading" ? <Text variant="caption">Loading payments</Text> : null}

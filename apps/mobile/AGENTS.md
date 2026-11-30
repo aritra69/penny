@@ -34,7 +34,7 @@ Android builds need JDK 17 (`JAVA_HOME`) and the Android SDK (`ANDROID_HOME`).
 
 1. `CaptureNotificationListener` (notification access) and `SmsCaptureReceiver` (`RECEIVE_SMS`) read only the sources the signed-in user picked in onboarding. `lib/capture/use-capture.ts` sends that list to native code; it's empty when signed out.
 2. `Captures.receive` drops one-time codes (`OneTimeCode.kt`, kept identical to `lib/capture/one-time-code.ts` and the API's copy by a Vitest test), then adds the message to `CaptureQueue`, encrypted with an Android Keystore key.
-3. It starts `CaptureSyncService`, a headless JS task (`PennyCaptureSync`, registered in `index.js`) that runs `lib/capture/sync.ts` even with the app closed. That posts each message to the API's `POST /captures` and removes it once the API has it. Anything that can't be sent yet (offline, signed out, server trouble) waits for the next message or the next time the app opens.
+3. It schedules `CaptureSyncWorker`, a WorkManager job that waits for a network and runs the headless JS task `PennyCaptureSync` (registered in `index.js`, `lib/capture/sync.ts`) even with the app closed. That posts each message to the API's `POST /captures` and removes it once the API has it. While anything is left (offline, signed out, server trouble) the job runs again with backoff, starting at 30 seconds, and the app also sends the queue when it opens. A job rather than a background service, because Samsung's app freezer and Android's background limits can stop a service at any time.
 
 To try it on a debug build, sign in, allow notification access in onboarding and post a notification from adb (debug builds also read `com.android.shell`, the package adb posts as). It should show up in `GET /transactions`, or in Review:
 
