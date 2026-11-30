@@ -86,7 +86,9 @@ export const CAPTURE_SYSTEM_PROMPT = [
   "'fuel': petrol pumps and EV charging; 'bills': electricity, water, gas, phone and internet",
   "recharges, rent, insurance, EMIs, subscriptions and autopays; 'transfers': money to or from a",
   "person (named, or a personal UPI ID), between the user's own accounts, ATM withdrawals, credit",
-  "card bill payments, salary and refunds; 'other': anything else, or when you can't tell.",
+  "card bill payments, salary and refunds; 'other': a known payee that fits none of these.",
+  "category is null when the message doesn't say who was paid or what for (e.g. a bank debit alert",
+  "with only an amount and a reference); another alert for the same payment will fill it in.",
   "confidence: 0 to 1, how sure you are of kind, amount and direction together.",
   "reason: one short sentence a person would understand, without repeating the whole message.",
 ].join(" ");
