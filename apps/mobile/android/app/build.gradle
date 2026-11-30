@@ -89,6 +89,9 @@ android {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+    // Sends captured messages as a scheduled job that waits for a network and retries
+    // (capture/CaptureSyncWorker.kt): a plain background service can be frozen or killed.
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

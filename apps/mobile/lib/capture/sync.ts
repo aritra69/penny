@@ -2,7 +2,7 @@ import { API_URL, authHeaders } from "@/lib/auth/client";
 import { drainQueue, type CapturePayload, type DrainResult } from "@/lib/capture/drain";
 import { pennyDevice } from "@/lib/native/penny-device";
 
-/** The headless task Android runs to send queued messages (`CaptureSyncService.kt`). */
+/** The headless task Android runs to send queued messages (`CaptureSyncWorker.kt`). */
 export const CAPTURE_SYNC_TASK = "PennyCaptureSync";
 
 let running: Promise<DrainResult | null> | null = null;
