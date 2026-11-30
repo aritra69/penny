@@ -3,7 +3,6 @@ import {
   CAPTURE_CONFIDENCE_TO_SAVE,
   CAPTURE_DUPLICATE_WINDOW_MS,
   CURRENCY_PATTERN,
-  MAX_TEXT_LENGTH,
   type CAPTURE_KINDS,
   type CAPTURE_OUTCOMES,
   type CAPTURE_SOURCES,
@@ -14,6 +13,7 @@ import type { TransactionStore } from "../transactions.ts";
 import type { Vault } from "../vault.ts";
 import { findDuplicate } from "./duplicates.ts";
 import type { Extractor } from "./extract.ts";
+import { clip, missingDetails } from "./fill.ts";
 import { toMinorUnits } from "./money.ts";
 import { resolveOccurredAt } from "./occurred-at.ts";
 import { isOneTimeCode } from "./one-time-code.ts";
@@ -35,14 +35,13 @@ export type CaptureResult =
       transaction: Transaction | null;
     };
 
-const clip = (value: string | null) => (value ? value.trim().slice(0, MAX_TEXT_LENGTH) : null);
 const digitsAndLetters = (value: string | null) => value?.replace(/[^0-9a-z]/gi, "") || null;
 
 /**
  * Turns one bank SMS or payment-app notification into a transaction:
  * one-time codes are dropped unread; the model reads the rest; offers, balance alerts and
  * payment requests are noted but not counted; a second alert for a saved payment is merged
- * into it; a payment Penny is sure about is saved, and anything else waits in the Review inbox.
+ * into it (filling in its payee and category if it had none); a payment Penny is sure about is saved, and anything else waits in the Review inbox.
  * Every message except a dropped code is kept (encrypted) so Review can show what was read.
  */
 export function createCaptureService(
@@ -138,17 +137,22 @@ export function createCaptureService(
           reason: read.reason,
           confidence: read.confidence,
         });
-        return {
-          outcome: "duplicate",
-          kind: read.kind,
-          transaction: await transactions.get(userId, duplicate.id),
-        };
+        // A later alert may name what the first one couldn't (the bank's SMS rarely says it was
+        // Swiggy; the UPI app does). Fill in the payee and category, but never replace one
+        // already set: the user may have picked it.
+        const saved = await transactions.get(userId, duplicate.id);
+        const fill = saved ? missingDetails(saved, read) : {};
+        const transaction = Object.keys(fill).length
+          ? await transactions.update(userId, duplicate.id, fill)
+          : saved;
+        return { outcome: "duplicate", kind: read.kind, transaction };
       }
 
       const sure = read.confidence >= CAPTURE_CONFIDENCE_TO_SAVE;
       const transaction = await transactions.createCaptured(userId, {
         ...payment,
         merchant: clip(read.counterparty),
+        category: read.category,
         status: sure ? "confirmed" : "needs_review",
         source: input.source,
       });

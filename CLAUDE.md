@@ -37,7 +37,7 @@ Scope to one workspace with `bunx turbo run <task> --filter=<name>` (`mobile`, `
 Per app:
 
 - **mobile**: `bun add <pkg>` to add deps (then rebuild if it has native code) · `bun run android` to build and run · `bun run lint` (`eslint . --max-warnings 0`)
-- **api**: `bun run db:generate` after editing `src/schema.ts` (migrations in `drizzle/` apply on server start) · `bun run db:studio` · scripts run with `--env-file=../../.env`
+- **api**: `bun run db:generate` after editing `src/schema.ts` (migrations in `drizzle/` apply on server start) · `bun run db:studio` · `bun run backfill` reads stored messages again to fill in captured transactions missing a payee or category (needs `OPENAI_API_KEY`; safe to rerun) · scripts run with `--env-file=../../.env`
 
 Run tests, lint and typecheck before calling work done.
 

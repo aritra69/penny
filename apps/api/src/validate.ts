@@ -1,4 +1,9 @@
-import { CURRENCY_PATTERN, MAX_TEXT_LENGTH, TRANSACTION_FIELDS } from "./constants/index.ts";
+import {
+  CURRENCY_PATTERN,
+  MAX_TEXT_LENGTH,
+  TRANSACTION_CATEGORIES,
+  TRANSACTION_FIELDS,
+} from "./constants/index.ts";
 import type { TransactionInput, TransactionPatch } from "./schema.ts";
 
 type Result<T> = { ok: true; value: T } | { ok: false; errors: string[] };
@@ -52,7 +57,14 @@ export function validateTransaction(
     } else out.occurredAt = new Date(v).toISOString();
   }
 
-  for (const key of ["merchant", "category", "note"] as const) {
+  if (body.category !== undefined) {
+    const v = body.category;
+    if (v !== null && !(TRANSACTION_CATEGORIES as readonly unknown[]).includes(v)) {
+      errors.push(`category must be one of ${TRANSACTION_CATEGORIES.join(", ")}, or null`);
+    } else out.category = v;
+  }
+
+  for (const key of ["merchant", "note"] as const) {
     const v = body[key];
     if (v === undefined) continue;
     if (v !== null && (typeof v !== "string" || v.length > MAX_TEXT_LENGTH)) {
