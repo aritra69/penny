@@ -15,6 +15,10 @@ const BANK_SMS =
 const GPAY = "₹249 paid to Blue Tokai Coffee";
 const OFFER = "Get 10% cashback on your next 3 UPI payments! T&C apply";
 const UNSURE = "Txn of 1,200 on card XX4455 at MERCHANT*8812";
+// Three alerts for one payment, sharing a UPI ref: the bank's SMS can't tell what it was for.
+const PLAIN_SMS = "Rs.186.00 debited from A/c XX1234 on 19-11-26. UPI Ref 555000111222. -SBI";
+const UBER_UPI = "₹186 paid to Uber India. UPI Ref 555000111222";
+const UBER_BANK_APP = "You paid ₹186 to UBER. Ref 555000111222";
 const OTP = "123456 is your OTP for txn of INR 1,249.00 at AMAZON. Do not share.";
 
 /** What the fake model "reads" from each message. */
@@ -70,6 +74,45 @@ const READS: Record<string, Extraction> = {
     time: null,
     confidence: 0.55,
     reason: "Looks like a card payment, but the merchant isn't named.",
+  },
+  [PLAIN_SMS]: {
+    kind: "spent",
+    amount: "186.00",
+    currency: "INR",
+    counterparty: null,
+    category: null,
+    accountLast4: "XX1234",
+    reference: "555000111222",
+    date: "2026-11-19",
+    time: null,
+    confidence: 0.95,
+    reason: "A UPI payment from your SBI account.",
+  },
+  [UBER_UPI]: {
+    kind: "spent",
+    amount: "186",
+    currency: "INR",
+    counterparty: "Uber India",
+    category: "travel",
+    accountLast4: null,
+    reference: "555000111222",
+    date: null,
+    time: null,
+    confidence: 0.93,
+    reason: "You paid Uber India by UPI.",
+  },
+  [UBER_BANK_APP]: {
+    kind: "spent",
+    amount: "186",
+    currency: "INR",
+    counterparty: "Uber",
+    category: "shopping",
+    accountLast4: null,
+    reference: "555000111222",
+    date: null,
+    time: null,
+    confidence: 0.9,
+    reason: "Your bank app says you paid Uber.",
   },
 };
 
@@ -170,6 +213,44 @@ describe("capture", () => {
     expect(result).toMatchObject({
       outcome: "review",
       transaction: { amount: -120000, status: "needs_review", accountHint: "4455" },
+    });
+  });
+
+  describe("when a later alert knows what the payment was for", () => {
+    const at = { receivedAt: "2026-11-19T05:00:00.000Z" };
+
+    test("fills in the payee and category the first alert couldn't give", async () => {
+      const first = await service.process(userId, message(PLAIN_SMS, at));
+      expect(first).toMatchObject({
+        outcome: "saved",
+        transaction: { merchant: null, category: null },
+      });
+
+      const result = await service.process(
+        userId,
+        message(UBER_UPI, { ...at, source: "notification", sender: "net.one97.paytm" }),
+      );
+      expect(result).toMatchObject({
+        outcome: "duplicate",
+        transaction: { amount: -18600, merchant: "Uber India", category: "travel" },
+      });
+      const stored = await service.process(
+        userId,
+        message(UBER_UPI, { ...at, sender: "net.one97.paytm", source: "notification" }),
+      );
+      // Read back from the database: the second post is recognised as a repeat.
+      expect(stored).toMatchObject({ transaction: { merchant: "Uber India", category: "travel" } });
+    });
+
+    test("keeps a payee and category that are already set", async () => {
+      const result = await service.process(
+        userId,
+        message(UBER_BANK_APP, { ...at, source: "notification", sender: "com.sbi.lotusintouch" }),
+      );
+      expect(result).toMatchObject({
+        outcome: "duplicate",
+        transaction: { merchant: "Uber India", category: "travel" },
+      });
     });
   });
 });

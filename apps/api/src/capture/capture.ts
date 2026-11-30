@@ -42,7 +42,7 @@ const digitsAndLetters = (value: string | null) => value?.replace(/[^0-9a-z]/gi,
  * Turns one bank SMS or payment-app notification into a transaction:
  * one-time codes are dropped unread; the model reads the rest; offers, balance alerts and
  * payment requests are noted but not counted; a second alert for a saved payment is merged
- * into it; a payment Penny is sure about is saved, and anything else waits in the Review inbox.
+ * into it (filling in its payee and category if it had none); a payment Penny is sure about is saved, and anything else waits in the Review inbox.
  * Every message except a dropped code is kept (encrypted) so Review can show what was read.
  */
 export function createCaptureService(
@@ -138,11 +138,18 @@ export function createCaptureService(
           reason: read.reason,
           confidence: read.confidence,
         });
-        return {
-          outcome: "duplicate",
-          kind: read.kind,
-          transaction: await transactions.get(userId, duplicate.id),
-        };
+        // A later alert may name what the first one couldn't (the bank's SMS rarely says it was
+        // Swiggy; the UPI app does). Fill in the payee and category, but never replace one
+        // already set: the user may have picked it.
+        const saved = await transactions.get(userId, duplicate.id);
+        const fill: { merchant?: string; category?: string } = {};
+        const merchant = clip(read.counterparty);
+        if (saved && saved.merchant === null && merchant) fill.merchant = merchant;
+        if (saved && saved.category === null && read.category) fill.category = read.category;
+        const transaction = Object.keys(fill).length
+          ? await transactions.update(userId, duplicate.id, fill)
+          : saved;
+        return { outcome: "duplicate", kind: read.kind, transaction };
       }
 
       const sure = read.confidence >= CAPTURE_CONFIDENCE_TO_SAVE;
