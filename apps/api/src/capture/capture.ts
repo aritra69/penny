@@ -3,7 +3,6 @@ import {
   CAPTURE_CONFIDENCE_TO_SAVE,
   CAPTURE_DUPLICATE_WINDOW_MS,
   CURRENCY_PATTERN,
-  MAX_TEXT_LENGTH,
   type CAPTURE_KINDS,
   type CAPTURE_OUTCOMES,
   type CAPTURE_SOURCES,
@@ -14,6 +13,7 @@ import type { TransactionStore } from "../transactions.ts";
 import type { Vault } from "../vault.ts";
 import { findDuplicate } from "./duplicates.ts";
 import type { Extractor } from "./extract.ts";
+import { clip, missingDetails } from "./fill.ts";
 import { toMinorUnits } from "./money.ts";
 import { resolveOccurredAt } from "./occurred-at.ts";
 import { isOneTimeCode } from "./one-time-code.ts";
@@ -35,7 +35,6 @@ export type CaptureResult =
       transaction: Transaction | null;
     };
 
-const clip = (value: string | null) => (value ? value.trim().slice(0, MAX_TEXT_LENGTH) : null);
 const digitsAndLetters = (value: string | null) => value?.replace(/[^0-9a-z]/gi, "") || null;
 
 /**
@@ -142,10 +141,7 @@ export function createCaptureService(
         // Swiggy; the UPI app does). Fill in the payee and category, but never replace one
         // already set: the user may have picked it.
         const saved = await transactions.get(userId, duplicate.id);
-        const fill: { merchant?: string; category?: string } = {};
-        const merchant = clip(read.counterparty);
-        if (saved && saved.merchant === null && merchant) fill.merchant = merchant;
-        if (saved && saved.category === null && read.category) fill.category = read.category;
+        const fill = saved ? missingDetails(saved, read) : {};
         const transaction = Object.keys(fill).length
           ? await transactions.update(userId, duplicate.id, fill)
           : saved;
