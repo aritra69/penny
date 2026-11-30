@@ -133,10 +133,24 @@ class PennyDeviceModule(private val context: ReactApplicationContext) :
   private fun strings(array: ReadableArray): List<String> =
     (0 until array.size()).mapNotNull { array.getString(it) }
 
+  /**
+   * Installed and usable. Android (and phone makers' "sleeping apps") can put an app the user
+   * hasn't opened lately into "disabled until used": it still has its icon and wakes up the
+   * moment it's opened, so it counts. Apps the user disabled themselves don't.
+   */
   private fun isInstalled(packageManager: PackageManager, packageName: String): Boolean =
     try {
-      packageManager.getApplicationInfo(packageName, 0).enabled
+      val info =
+        packageManager.getApplicationInfo(
+          packageName,
+          PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS,
+        )
+      info.enabled ||
+        packageManager.getApplicationEnabledSetting(packageName) ==
+          PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED
     } catch (e: PackageManager.NameNotFoundException) {
+      false
+    } catch (e: IllegalArgumentException) {
       false
     }
 
